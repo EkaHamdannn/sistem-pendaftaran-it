@@ -2,109 +2,143 @@
 
 <?= $this->section('content') ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h2 class="mb-1">Kelola Pelatihan</h2>
-        <p class="text-muted mb-0">Daftar seluruh pelatihan dan jadwal yang tersedia di sistem.</p>
+        <h1 class="h3 fw-bold text-dark mb-1">Kelola Pelatihan</h1>
+        <p class="text-secondary mb-0">Daftar seluruh pelatihan, jadwal pelaksanaan, dan kapasitas kuota peserta.</p>
     </div>
-    <a href="<?= base_url('/admin/pelatihan/tambah') ?>" class="btn btn-primary">
+    <a href="<?= base_url('/admin/pelatihan/tambah') ?>" class="btn btn-primary px-3 py-2">
         <i class="bi bi-plus-circle me-1"></i> Tambah Pelatihan
     </a>
 </div>
 
-<?php if (session()->getFlashdata('success')): ?>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="bi bi-check-circle-fill me-2"></i>
-        <?= esc(session()->getFlashdata('success')) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-<?php endif; ?>
+<?= $this->include('partials/flash_messages') ?>
 
-<?php if (session()->getFlashdata('error')): ?>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        <?= esc(session()->getFlashdata('error')) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+<div class="app-card app-table-wrapper">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-journal-code text-primary fs-5"></i>
+            <h2 class="h6 fw-bold mb-0">Daftar Pelatihan &amp; Jadwal</h2>
+        </div>
+        <span class="status-pill status-pill-info tabular-nums">
+            Total: <?= count($pelatihan ?? []) ?> Pelatihan
+        </span>
     </div>
-<?php endif; ?>
 
-<div class="card shadow-sm border-0">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+    <div class="table-responsive">
+        <table class="table app-table align-middle">
+            <thead>
+                <tr>
+                    <th class="ps-4" style="width: 56px;">No</th>
+                    <th>Judul Pelatihan</th>
+                    <th>Instruktur</th>
+                    <th>Tanggal &amp; Waktu</th>
+                    <th class="text-center">Sisa / Kuota</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end pe-4" style="width: 240px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($pelatihan)): ?>
                     <tr>
-                        <th class="ps-3" style="width: 50px;">No</th>
-                        <th>Judul Pelatihan</th>
-                        <th>Instruktur</th>
-                        <th>Tanggal & Waktu</th>
-                        <th class="text-center">Sisa / Total Kuota</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-end pe-3" style="width: 240px;">Aksi</th>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="bi bi-journal-x"></i>
+                                </div>
+                                <h3 class="h6 fw-bold text-dark mb-1">Belum Ada Data Pelatihan</h3>
+                                <p class="text-muted small mb-3">
+                                    Tambahkan pelatihan IT pertama Anda untuk mulai membuka pendaftaran peserta.
+                                </p>
+                                <a href="<?= base_url('/admin/pelatihan/tambah') ?>" class="btn btn-primary btn-sm px-3">
+                                    <i class="bi bi-plus-circle me-1"></i> Tambah Pelatihan
+                                </a>
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    <?php if (empty($pelatihan)): ?>
+                <?php else: ?>
+                    <?php $no = 1; foreach ($pelatihan as $item): ?>
+                        <?php
+                            $isTersedia = ($item['status'] === 'Tersedia' && (int) $item['sisa_kuota'] > 0);
+                            $kuotaTotal = max(1, (int) $item['kuota']);
+                            $terisi     = max(0, $kuotaTotal - (int) $item['sisa_kuota']);
+                            $persen     = min(100, (int) round(($terisi / $kuotaTotal) * 100));
+                        ?>
                         <tr>
-                            <td colspan="7" class="text-center py-4 text-muted">
-                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-                                Belum ada data pelatihan. Klik tombol <strong>Tambah Pelatihan</strong> untuk membuat data baru.
+                            <td class="ps-4 fw-semibold text-muted tabular-nums"><?= $no++ ?></td>
+                            <td>
+                                <div class="fw-bold text-dark"><?= esc($item['judul']) ?></div>
                             </td>
-                        </tr>
-                    <?php else: ?>
-                        <?php $no = 1; foreach ($pelatihan as $item): ?>
-                            <tr>
-                                <td class="ps-3 fw-semibold"><?= $no++ ?></td>
-                                <td>
-                                    <div class="fw-bold text-dark"><?= esc($item['judul']) ?></div>
-                                </td>
-                                <td><?= esc($item['instruktur']) ?></td>
-                                <td>
-                                    <div><i class="bi bi-calendar3 me-1 text-muted"></i><?= date('d M Y', strtotime($item['tanggal'])) ?></div>
-                                    <small class="text-muted"><i class="bi bi-clock me-1"></i><?= date('H.i', strtotime($item['jam_mulai'])) ?> – <?= date('H.i', strtotime($item['jam_selesai'])) ?> WIB</small>
-                                </td>
-                                <td class="text-center">
-                                    <span class="fw-bold <?= ((int)$item['sisa_kuota'] > 0) ? 'text-success' : 'text-danger' ?>">
+                            <td>
+                                <div class="d-flex align-items-center gap-2 text-secondary">
+                                    <i class="bi bi-person-badge text-primary"></i>
+                                    <span><?= esc($item['instruktur']) ?></span>
+                                </div>
+                            </td>
+                            <td class="tabular-nums">
+                                <div class="fw-medium text-dark">
+                                    <i class="bi bi-calendar3 me-1 text-primary"></i>
+                                    <?= date('d M Y', strtotime($item['tanggal'])) ?>
+                                </div>
+                                <div class="small text-muted">
+                                    <i class="bi bi-clock me-1"></i>
+                                    <?= date('H.i', strtotime($item['jam_mulai'])) ?> – <?= date('H.i', strtotime($item['jam_selesai'])) ?> WIB
+                                </div>
+                            </td>
+                            <td class="text-center tabular-nums">
+                                <div>
+                                    <span class="fw-bold <?= $isTersedia ? 'text-success' : 'text-danger' ?>">
                                         <?= esc($item['sisa_kuota']) ?>
                                     </span>
                                     <span class="text-muted">/ <?= esc($item['kuota']) ?></span>
-                                </td>
-                                <td class="text-center">
-                                    <?php if ($item['status'] === 'Tersedia' && (int)$item['sisa_kuota'] > 0): ?>
-                                        <span class="badge bg-success">Tersedia</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-danger">Penuh</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="text-end pe-3">
-                                    <div class="btn-group" role="group">
-                                        <a href="<?= base_url('/admin/peserta/' . $item['id']) ?>" 
-                                           class="btn btn-sm btn-outline-info" 
-                                           title="Lihat Peserta">
-                                            <i class="bi bi-people-fill me-1"></i>Peserta
-                                        </a>
-                                        <a href="<?= base_url('/admin/pelatihan/ubah/' . $item['id']) ?>" 
-                                           class="btn btn-sm btn-outline-warning" 
-                                           title="Ubah Pelatihan">
-                                            <i class="bi bi-pencil-square me-1"></i>Ubah
-                                        </a>
-                                        <form action="<?= base_url('/admin/pelatihan/hapus/' . $item['id']) ?>" 
-                                              method="post" 
-                                              class="d-inline"
-                                              onsubmit="return confirm('Peringatan: Menghapus pelatihan ini akan otomatis menghapus seluruh data pendaftaran peserta di dalamnya.\n\nApakah Anda yakin ingin menghapus: <?= esc($item['judul'], 'js') ?>?');">
-                                            <?= csrf_field() ?>
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Pelatihan">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
+                                </div>
+                                <div class="quota-bar" title="<?= esc($terisi) ?> dari <?= esc($item['kuota']) ?> terisi">
+                                    <div class="quota-bar-fill <?= $isTersedia ? '' : 'is-full' ?>" style="width: <?= $persen ?>%;"></div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($isTersedia): ?>
+                                    <span class="status-pill status-pill-success">Tersedia</span>
+                                <?php else: ?>
+                                    <span class="status-pill status-pill-danger">Penuh</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex align-items-center gap-1 justify-content-end">
+                                    <a href="<?= base_url('/admin/peserta/' . $item['id']) ?>"
+                                       class="btn btn-sm btn-outline-primary btn-action-icon"
+                                       title="Lihat Peserta">
+                                        <i class="bi bi-people-fill"></i>
+                                        <span>Peserta</span>
+                                    </a>
+                                    <a href="<?= base_url('/admin/pelatihan/ubah/' . $item['id']) ?>"
+                                       class="btn btn-sm btn-outline-secondary btn-action-icon"
+                                       title="Ubah Pelatihan">
+                                        <i class="bi bi-pencil-square"></i>
+                                        <span>Ubah</span>
+                                    </a>
+                                    <form action="<?= base_url('/admin/pelatihan/hapus/' . $item['id']) ?>"
+                                          method="post"
+                                          class="d-inline js-confirm-form"
+                                          data-confirm-title="Hapus Pelatihan?"
+                                          data-confirm-message="Menghapus pelatihan &quot;<?= esc($item['judul']) ?>&quot; akan otomatis menghapus seluruh riwayat pendaftaran peserta di dalamnya. Tindakan ini tidak dapat dibatalkan."
+                                          data-confirm-btn="Ya, Hapus Pelatihan"
+                                          data-confirm-variant="danger">
+                                        <?= csrf_field() ?>
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger btn-action-icon"
+                                                title="Hapus Pelatihan"
+                                                aria-label="Hapus <?= esc($item['judul']) ?>">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
     </div>
 </div>
 
