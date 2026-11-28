@@ -1,4 +1,4 @@
-# Sistem Pendaftaran Pelatihan IT
+﻿# Sistem Pendaftaran Pelatihan IT
 
 Aplikasi berbasis web untuk pendaftaran pelatihan teknologi informasi, manajemen kuota pelatihan secara realtime, serta pembatalan pendaftaran peserta. Dibuat menggunakan framework **CodeIgniter 4**, basis data **MySQL**, dan antarmuka **Bootstrap 5**.
 
@@ -105,9 +105,26 @@ Untuk mengakses panel admin, navigasikan browser ke URL login:
    ```
    *(Catatan: Jika `php` belum terdaftar di Environment PATH Windows, gunakan path binary XAMPP: `C:\xampp\php\php.exe spark serve`)*
 
+   **Mode 127.0.0.1 (untuk pengujian keamanan / Burp Suite)**
+
+   Jika pengujian menggunakan Burp Suite atau tools yang membutuhkan alamat IP eksplisit, jalankan server dengan perintah berikut:
+   ```bash
+   php spark serve --host 127.0.0.1 --port 8080
+   ```
+   Pastikan file `.env` sudah dikonfigurasi:
+   ```ini
+   app.baseURL = 'http://127.0.0.1:8080/'
+   ```
+   > **Catatan:** `localhost` dan `127.0.0.1` mengarah ke mesin yang sama, namun Burp Suite memperlakukannya sebagai dua host berbeda. Menggunakan `--host 127.0.0.1` memastikan semua redirect tetap pada `127.0.0.1` sehingga Burp Suite dapat mengintersep seluruh request dengan benar.
+
 5. **Akses Aplikasi**
-   - **Halaman Utama Peserta**: [http://localhost:8080](http://localhost:8080)
-   - **Halaman Login Admin**: [http://localhost:8080/login](http://localhost:8080/login) (Gunakan kredensial pada bagian di atas).
+
+   | Mode | Halaman Utama | Halaman Login Admin |
+   | :--- | :--- | :--- |
+   | **Default** (`localhost`) | http://localhost:8080 | http://localhost:8080/login |
+   | **Burp Suite** (`127.0.0.1`) | http://127.0.0.1:8080 | http://127.0.0.1:8080/login |
+
+   Gunakan kredensial admin pada bagian di atas untuk login.
 
 ---
 
